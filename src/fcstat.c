@@ -308,6 +308,20 @@ FcDirChecksum (const FcChar8 *dir, time_t *checksum)
 #  endif
 	Adler32Update (&ctx, files[n]->d_name, dlen + 1);
 	Adler32Update (&ctx, (char *)&dtype, sizeof (int));
+	/* A package's next version has the same names, not the same sizes. */
+	{
+	    struct stat size;
+	    char       *f = malloc (len + 1 + dlen + 1);
+
+	    if (!f) {
+		ret = -1;
+		goto bail;
+	    }
+	    sprintf (f, "%s%c%s", dir, FC_DIR_SEPARATOR, files[n]->d_name);
+	    if (lstat (f, &size) == 0)
+		Adler32Update (&ctx, (char *)&size.st_size, sizeof (size.st_size));
+	    free (f);
+	}
 
     bail:
 	free (files[n]);
@@ -378,6 +392,9 @@ FcFStatFs (int fd, FcStatFS *statb)
 	    statb->is_remote_fs = FcTrue;
 	    break;
 	case 0x4d44: /* fat */
+	    statb->is_mtime_broken = FcTrue;
+	    break;
+	case 0xe0f5e1e2: /* erofs: a Fluffy package, all its times the same */
 	    statb->is_mtime_broken = FcTrue;
 	    break;
 	default:
