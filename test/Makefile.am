@@ -125,6 +125,10 @@ test_bz106632_LDADD = $(top_builddir)/src/libfontconfig.la
 TESTS += test-bz106632
 endif
 
+check_PROGRAMS += test-dirs-wildcards
+test_dirs_wildcards_LDADD = $(top_builddir)/src/libfontconfig.la
+TESTS += test-dirs-wildcards
+
 check_PROGRAMS += test-issue107
 test_issue107_LDADD =					\
 	$(top_builddir)/src/libfontconfig.la		\

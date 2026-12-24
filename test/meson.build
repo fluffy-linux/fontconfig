@@ -36,6 +36,7 @@ tests_not_parallel = []
 if host_machine.system() != 'windows'
   tests += [
     # FIXME: ['test-migration.c'],
+    ['test-dirs-wildcards.c'],
     ['test-bz106632.c', {'c_args': ['-DFONTFILE="@0@"'.format(join_paths(meson.current_source_dir(), '4x6.pcf'))]}],
     ['test-issue107.c'], # FIXME: fails on mingw
   ]

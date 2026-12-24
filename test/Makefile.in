@@ -115,12 +115,14 @@ build_triplet = @build@
 host_triplet = @host@
 TESTS = test-bz89617$(EXEEXT) test-bz131804$(EXEEXT) \
 	test-bz96676$(EXEEXT) test-name-parse$(EXEEXT) $(am__EXEEXT_4) \
-	test-issue107$(EXEEXT) $(am__EXEEXT_5) test-bz1744377$(EXEEXT) \
-	test-issue180$(EXEEXT) test-family-matching$(EXEEXT)
+	test-dirs-wildcards$(EXEEXT) test-issue107$(EXEEXT) \
+	$(am__EXEEXT_5) test-bz1744377$(EXEEXT) test-issue180$(EXEEXT) \
+	test-family-matching$(EXEEXT)
 check_PROGRAMS = $(am__EXEEXT_1) test-bz89617$(EXEEXT) \
 	test-bz131804$(EXEEXT) $(am__EXEEXT_2) test-bz96676$(EXEEXT) \
 	test-name-parse$(EXEEXT) $(am__EXEEXT_3) \
-	test-bz106618$(EXEEXT) $(am__EXEEXT_4) test-issue107$(EXEEXT) \
+	test-bz106618$(EXEEXT) $(am__EXEEXT_4) \
+	test-dirs-wildcards$(EXEEXT) test-issue107$(EXEEXT) \
 	$(am__EXEEXT_5) test-bz1744377$(EXEEXT) test-issue180$(EXEEXT) \
 	test-family-matching$(EXEEXT) test-filter$(EXEEXT)
 # We don't enable this test by default because it will require config and fonts
@@ -213,6 +215,10 @@ test_d1f48f11_OBJECTS = test_d1f48f11-test-d1f48f11.$(OBJEXT)
 test_d1f48f11_LINK = $(LIBTOOL) $(AM_V_lt) --tag=CC $(AM_LIBTOOLFLAGS) \
 	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(test_d1f48f11_CFLAGS) \
 	$(CFLAGS) $(AM_LDFLAGS) $(LDFLAGS) -o $@
+test_dirs_wildcards_SOURCES = test-dirs-wildcards.c
+test_dirs_wildcards_OBJECTS = test-dirs-wildcards.$(OBJEXT)
+test_dirs_wildcards_DEPENDENCIES =  \
+	$(top_builddir)/src/libfontconfig.la
 test_family_matching_SOURCES = test-family-matching.c
 test_family_matching_OBJECTS = test-family-matching.$(OBJEXT)
 test_family_matching_DEPENDENCIES =  \
@@ -261,6 +267,7 @@ am__maybe_remake_depfiles = depfiles
 am__depfiles_remade = ./$(DEPDIR)/test-bz106618.Po \
 	./$(DEPDIR)/test-bz131804.Po ./$(DEPDIR)/test-bz1744377.Po \
 	./$(DEPDIR)/test-bz96676.Po ./$(DEPDIR)/test-crbug1004254.Po \
+	./$(DEPDIR)/test-dirs-wildcards.Po \
 	./$(DEPDIR)/test-family-matching.Po ./$(DEPDIR)/test-filter.Po \
 	./$(DEPDIR)/test-issue107.Po ./$(DEPDIR)/test-issue180.Po \
 	./$(DEPDIR)/test-migration.Po ./$(DEPDIR)/test-name-parse.Po \
@@ -291,14 +298,16 @@ am__v_CCLD_0 = @echo "  CCLD    " $@;
 am__v_CCLD_1 = 
 SOURCES = test-bz106618.c test-bz106632.c test-bz131804.c \
 	test-bz1744377.c test-bz89617.c test-bz96676.c test-conf.c \
-	test-crbug1004254.c test-d1f48f11.c test-family-matching.c \
-	test-filter.c test-issue107.c test-issue110.c test-issue180.c \
-	test-migration.c test-name-parse.c test-pthread.c
+	test-crbug1004254.c test-d1f48f11.c test-dirs-wildcards.c \
+	test-family-matching.c test-filter.c test-issue107.c \
+	test-issue110.c test-issue180.c test-migration.c \
+	test-name-parse.c test-pthread.c
 DIST_SOURCES = test-bz106618.c test-bz106632.c test-bz131804.c \
 	test-bz1744377.c test-bz89617.c test-bz96676.c test-conf.c \
-	test-crbug1004254.c test-d1f48f11.c test-family-matching.c \
-	test-filter.c test-issue107.c test-issue110.c test-issue180.c \
-	test-migration.c test-name-parse.c test-pthread.c
+	test-crbug1004254.c test-d1f48f11.c test-dirs-wildcards.c \
+	test-family-matching.c test-filter.c test-issue107.c \
+	test-issue110.c test-issue180.c test-migration.c \
+	test-name-parse.c test-pthread.c
 am__can_run_installinfo = \
   case $$AM_UPDATE_INFO_DIR in \
     n|no|NO) false;; \
@@ -787,6 +796,7 @@ test_bz106618_LDADD = $(top_builddir)/src/libfontconfig.la
 @OS_WIN32_FALSE@	$(NULL)
 
 @OS_WIN32_FALSE@test_bz106632_LDADD = $(top_builddir)/src/libfontconfig.la
+test_dirs_wildcards_LDADD = $(top_builddir)/src/libfontconfig.la
 test_issue107_LDADD = \
 	$(top_builddir)/src/libfontconfig.la		\
 	$(NULL)
@@ -913,6 +923,10 @@ test-d1f48f11$(EXEEXT): $(test_d1f48f11_OBJECTS) $(test_d1f48f11_DEPENDENCIES) $
 	@rm -f test-d1f48f11$(EXEEXT)
 	$(AM_V_CCLD)$(test_d1f48f11_LINK) $(test_d1f48f11_OBJECTS) $(test_d1f48f11_LDADD) $(LIBS)
 
+test-dirs-wildcards$(EXEEXT): $(test_dirs_wildcards_OBJECTS) $(test_dirs_wildcards_DEPENDENCIES) $(EXTRA_test_dirs_wildcards_DEPENDENCIES) 
+	@rm -f test-dirs-wildcards$(EXEEXT)
+	$(AM_V_CCLD)$(LINK) $(test_dirs_wildcards_OBJECTS) $(test_dirs_wildcards_LDADD) $(LIBS)
+
 test-family-matching$(EXEEXT): $(test_family_matching_OBJECTS) $(test_family_matching_DEPENDENCIES) $(EXTRA_test_family_matching_DEPENDENCIES) 
 	@rm -f test-family-matching$(EXEEXT)
 	$(AM_V_CCLD)$(LINK) $(test_family_matching_OBJECTS) $(test_family_matching_LDADD) $(LIBS)
@@ -956,6 +970,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-bz1744377.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-bz96676.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-crbug1004254.Po@am__quote@ # am--include-marker
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-dirs-wildcards.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-family-matching.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-filter.Po@am__quote@ # am--include-marker
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/test-issue107.Po@am__quote@ # am--include-marker
@@ -1325,6 +1340,13 @@ test-bz106632.log: test-bz106632$(EXEEXT)
 	--log-file $$b.log --trs-file $$b.trs \
 	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
 	"$$tst" $(AM_TESTS_FD_REDIRECT)
+test-dirs-wildcards.log: test-dirs-wildcards$(EXEEXT)
+	@p='test-dirs-wildcards$(EXEEXT)'; \
+	b='test-dirs-wildcards'; \
+	$(am__check_pre) $(LOG_DRIVER) --test-name "$$f" \
+	--log-file $$b.log --trs-file $$b.trs \
+	$(am__common_driver_flags) $(AM_LOG_DRIVER_FLAGS) $(LOG_DRIVER_FLAGS) -- $(LOG_COMPILE) \
+	"$$tst" $(AM_TESTS_FD_REDIRECT)
 test-issue107.log: test-issue107$(EXEEXT)
 	@p='test-issue107$(EXEEXT)'; \
 	b='test-issue107'; \
@@ -1470,6 +1492,7 @@ distclean: distclean-am
 	-rm -f ./$(DEPDIR)/test-bz1744377.Po
 	-rm -f ./$(DEPDIR)/test-bz96676.Po
 	-rm -f ./$(DEPDIR)/test-crbug1004254.Po
+	-rm -f ./$(DEPDIR)/test-dirs-wildcards.Po
 	-rm -f ./$(DEPDIR)/test-family-matching.Po
 	-rm -f ./$(DEPDIR)/test-filter.Po
 	-rm -f ./$(DEPDIR)/test-issue107.Po
@@ -1532,6 +1555,7 @@ maintainer-clean: maintainer-clean-am
 	-rm -f ./$(DEPDIR)/test-bz1744377.Po
 	-rm -f ./$(DEPDIR)/test-bz96676.Po
 	-rm -f ./$(DEPDIR)/test-crbug1004254.Po
+	-rm -f ./$(DEPDIR)/test-dirs-wildcards.Po
 	-rm -f ./$(DEPDIR)/test-family-matching.Po
 	-rm -f ./$(DEPDIR)/test-filter.Po
 	-rm -f ./$(DEPDIR)/test-issue107.Po

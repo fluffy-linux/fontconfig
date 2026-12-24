@@ -25,6 +25,7 @@
 #include "fcint.h"
 
 #include <fcntl.h>
+#include <glob.h>
 #include <stdarg.h>
 #include <string.h>
 
@@ -73,6 +74,11 @@ _FcConfigParse (FcConfig      *config,
                 const FcChar8 *name,
                 FcBool         complain,
                 FcBool         load);
+static FcBool
+FcConfigParseDirs (FcConfig      *config,
+                   const FcChar8 *list,
+                   FcBool         complain,
+                   FcBool         load);
 
 void
 FcTestDestroy (FcTest *test)
@@ -2458,6 +2464,34 @@ FcParseUnary (FcConfigParse *parse, FcOp op)
 	FcVStackPushExpr (parse, FcVStackExpr, expr);
 }
 
+/*
+ * Each Fluffy package has its fonts in its own directory, so a <dir> may have
+ * wildcards (/sw/<any package>/share/fonts): every directory it matches is a
+ * font directory.
+ */
+static FcBool
+FcAddFontDirs (FcConfig *config, const FcChar8 *dir, const FcChar8 *salt)
+{
+    glob_t dirs;
+    size_t i;
+    FcBool ret = FcTrue;
+
+    if (!strchr ((const char *)dir, '*'))
+	return FcConfigAddFontDir (config, dir, NULL, salt);
+    switch (glob ((const char *)dir, GLOB_ONLYDIR, NULL, &dirs)) {
+    case 0:
+	break;
+    case GLOB_NOSPACE:
+	return FcFalse;
+    default:
+	return FcTrue;
+    }
+    for (i = 0; ret && i < dirs.gl_pathc; i++)
+	ret = FcConfigAddFontDir (config, (const FcChar8 *)dirs.gl_pathv[i], NULL, salt);
+    globfree (&dirs);
+    return ret;
+}
+
 static void
 FcParseDir (FcConfigParse *parse)
 {
@@ -2485,7 +2519,7 @@ FcParseDir (FcConfigParse *parse)
 	    if (!prefix || prefix[0] == 0) {
 		/* nop */
 	    } else if (!parse->scanOnly && (!FcStrUsesHome (prefix) || FcConfigHome())) {
-		if (!FcConfigAddFontDir (parse->config, prefix, NULL, salt))
+		if (!FcAddFontDirs (parse->config, prefix, salt))
 		    FcConfigMessage (parse, FcSevereError, "out of memory; cannot add directory %s", prefix);
 	    }
 	    FcStrBufDestroy (&parse->pstack->str);
@@ -2666,7 +2700,9 @@ FcParseInclude (FcConfigParse *parse)
 	}
     }
     FcRuleSetDestroy (ruleset);
-    if (!_FcConfigParse (parse->config, s, !ignore_missing, !parse->scanOnly))
+    if (strchr ((const char *)s, '*')
+            ? !FcConfigParseDirs (parse->config, s, !ignore_missing, !parse->scanOnly)
+            : !_FcConfigParse (parse->config, s, !ignore_missing, !parse->scanOnly))
 	parse->error = FcTrue;
     FcStrBufDestroy (&parse->pstack->str);
 
@@ -3534,6 +3570,54 @@ bail1:
     if (FcDebug() & FC_DBG_CONFIG)
 	printf ("\t%s config file from %s done\n", load ? "Loading" : "Scanning", filename);
     return FcTrue;
+}
+
+/*
+ * Each Fluffy package has its configuration in its own directory, so an
+ * <include> may be a list of directories, with : between them, that has
+ * wildcards (/sw/<any package>/etc/fonts/conf.d:/etc/fonts/conf.d).  All their
+ * files are loaded in the files' names' order, as one directory's are; files
+ * of the same name, in the list's order.
+ */
+static FcBool
+FcConfigParseDirs (FcConfig      *config,
+                   const FcChar8 *list,
+                   FcBool         complain,
+                   FcBool         load)
+{
+    glob_t dirs, files = { 0 };
+    size_t i, j;
+    FcBool ret = FcTrue;
+
+    switch (glob ((const char *)list, GLOB_PATHS, NULL, &dirs)) {
+    case 0:
+	break;
+    case GLOB_NOSPACE:
+	return FcFalse;
+    default:
+	return !complain;
+    }
+    for (i = 0; ret && i < dirs.gl_pathc; i++) {
+	const FcChar8 *dir = (const FcChar8 *)dirs.gl_pathv[i];
+	/* The names FcConfigParseAndLoadDir takes. */
+	FcChar8 *names = FcStrBuildFilename (dir, (const FcChar8 *)"[0-9]*.conf", NULL);
+
+	ret = names && glob ((const char *)names, GLOB_APPEND, NULL, &files) != GLOB_NOSPACE &&
+	      (!load || FcConfigAddConfigDir (config, dir));
+	FcStrFree (names);
+    }
+    globfree (&dirs);
+    for (i = 1; i < files.gl_pathc; i++) {
+	char *file = files.gl_pathv[i];
+
+	for (j = i; j > 0 && strcmp (strrchr (files.gl_pathv[j - 1], '/'), strrchr (file, '/')) > 0; j--)
+	    files.gl_pathv[j] = files.gl_pathv[j - 1];
+	files.gl_pathv[j] = file;
+    }
+    for (i = 0; ret && i < files.gl_pathc; i++)
+	ret = _FcConfigParse (config, (const FcChar8 *)files.gl_pathv[i], complain, load);
+    globfree (&files);
+    return ret || !complain;
 }
 
 static FcBool
