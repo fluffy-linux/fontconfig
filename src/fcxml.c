@@ -614,7 +614,7 @@ FcElementMap (const XML_Char *name)
 {
     int i;
     for (i = 0; i < NUM_ELEMENT_MAPS; i++)
-	if (!strcmp ((char *)name, fcElementMap[i].name))
+	if (name[0] == fcElementMap[i].name[0] && !strcmp ((char *)name, fcElementMap[i].name))
 	    return fcElementMap[i].element;
     for (i = 0; fcElementIgnoreName[i] != NULL; i++)
 	if (!strncmp ((char *)name, fcElementIgnoreName[i], strlen (fcElementIgnoreName[i])))
