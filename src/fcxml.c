@@ -2700,6 +2700,10 @@ FcParseInclude (FcConfigParse *parse)
 	}
     }
     FcRuleSetDestroy (ruleset);
+    /* conf.d is the build's list, every package's and the administrator's, and
+     * not the first that is found, unless FONTCONFIG_PATH says where to look. */
+    if (strcmp ((const char *)s, "conf.d") == 0 && !getenv ("FONTCONFIG_PATH"))
+	s = (FcChar8 *)CONFIGDIR;
     if (strchr ((const char *)s, '*')
             ? !FcConfigParseDirs (parse->config, s, !ignore_missing, !parse->scanOnly)
             : !_FcConfigParse (parse->config, s, !ignore_missing, !parse->scanOnly))

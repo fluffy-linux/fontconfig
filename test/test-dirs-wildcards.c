@@ -1,5 +1,6 @@
 /* <dir> and <include> with wildcards: every package's directories, their
-   configuration files in the files' names' order.  */
+   configuration files in the files' names' order.  And /etc's fonts.conf,
+   which takes the place of the package's.  */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -54,6 +55,7 @@ main (void)
     static const char empty[] = "<fontconfig></fontconfig>";
     char conf[1000];
     FcConfig *config;
+    FcChar8 *file;
     int bad = 0;
 
     if (!mkdtemp (top))
@@ -98,6 +100,18 @@ main (void)
 	puts ("an <include> of nothing loads");
 	bad = 1;
     }
+    FcConfigDestroy (config);
+
+    make ("etc/fonts", NULL);
+    make ("etc/fonts/fonts.conf", empty);
+    setenv ("FONTCONFIG_SYSROOT", top, 1);
+    config = FcConfigCreate();
+    file = FcConfigGetFilename (config, (const FcChar8 *)"fonts.conf");
+    if (!file) {
+	puts ("/etc/fonts/fonts.conf is not found");
+	bad = 1;
+    }
+    FcStrFree (file);
     FcConfigDestroy (config);
     return bad;
 }

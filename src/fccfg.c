@@ -2361,7 +2361,7 @@ FcConfigGetPath (void)
     int       npath;
     int       i;
 
-    npath = 2; /* default dir + null */
+    npath = 3; /* /etc/fonts + default dir + null */
     env = (FcChar8 *)getenv ("FONTCONFIG_PATH");
     if (env) {
 	e = env;
@@ -2405,6 +2405,11 @@ FcConfigGetPath (void)
 	strcat ((char *)fontconfig_path, "\\fonts");
     }
 #endif
+    /* The administrator's fonts.conf takes the place of the package's. */
+    path[i] = FcStrCopy ((const FcChar8 *)"/etc/fonts");
+    if (!path[i])
+	goto bail1;
+    i++;
     dir = (FcChar8 *)FONTCONFIG_PATH;
     path[i] = malloc (strlen ((char *)dir) + 1);
     if (!path[i])
