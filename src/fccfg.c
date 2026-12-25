@@ -3199,6 +3199,13 @@ FcConfigFileInfoIterInit (FcConfig             *config,
 	c = FcConfigGetCurrent();
     else
 	c = config;
+    /* The files that aren't in use, only listed here: read when somebody
+     * asks for the list, not by every program that shows text.  (Once: a
+     * folder that has been read is one of availConfigFiles.)
+     */
+    lock_config();
+    (void)FcConfigParseOnly (c, (const FcChar8 *)FC_TEMPLATEDIR, FcFalse);
+    unlock_config();
     FcPtrListIterInit (c->rulesetList, i);
 }
 
